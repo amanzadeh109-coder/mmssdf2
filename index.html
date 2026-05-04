@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDF 2 — Sual-Cavab Rehberi | BMU</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --bg2: #161b27;
+    --bg3: #1e2535;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e8eaf0;
+    --muted: #8b91a8;
+    --accent: #4f8ef7;
+    --accent2: #6366f1;
+    --nuve: #3b82f6;
+    --nuve-bg: rgba(59,130,246,0.1);
+    --kimya: #f59e0b;
+    --kimya-bg: rgba(245,158,11,0.1);
+    --bio: #22c55e;
+    --bio-bg: rgba(34,197,94,0.1);
+    --muhafize: #a78bfa;
+    --muhafize-bg: rgba(167,139,250,0.1);
+    --ferdi: #f87171;
+    --ferdi-bg: rgba(248,113,113,0.1);
+    --ans-bg: rgba(79,142,247,0.06);
+    --ans-border: #4f8ef7;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR */
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 260px;
+    background: var(--bg2);
+    border-right: 0.5px solid var(--border);
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-logo {
+    padding: 1.5rem 1.25rem 1rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .sidebar-logo h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .sidebar-logo p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .sidebar-progress {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .prog-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .prog-track {
+    height: 3px;
+    background: var(--border2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .prog-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .sidebar-nav {
+    padding: 0.75rem 0;
+    flex: 1;
+  }
+
+  .nav-section {
+    padding: 0.25rem 1.25rem 0.5rem;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.45rem 1.25rem;
+    font-size: 12.5px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--text); border-left-color: var(--accent); background: rgba(79,142,247,0.06); }
+
+  .nav-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .nav-count {
+    margin-left: auto;
+    font-size: 10px;
+    background: var(--bg3);
+    padding: 1px 6px;
+    border-radius: 10px;
+    color: var(--muted);
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 260px;
+    flex: 1;
+    min-height: 100vh;
+  }
+
+  .top-bar {
+    position: sticky;
+    top: 0;
+    background: rgba(15,17,23,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid var(--border);
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 50;
+  }
+
+  .search-wrap {
+    flex: 1;
+    position: relative;
+    max-width: 480px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  #search {
+    width: 100%;
+    background: var(--bg3);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px 8px 36px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #search::placeholder { color: var(--muted); }
+  #search:focus { border-color: var(--accent); }
+
+  .stats-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* CONTENT */
+  .content {
+    padding: 2rem;
+    max-width: 860px;
+  }
+
+  .page-title {
+    margin-bottom: 1.5rem;
+  }
+
+  .page-title h2 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    margin-bottom: 4px;
+  }
+
+  .page-title p { font-size: 13px; color: var(--muted); }
+
+  /* TOPIC SECTIONS */
+  .topic-section {
+    margin-bottom: 1.5rem;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .topic-section:hover { border-color: var(--border2); }
+
+  .topic-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    background: var(--bg2);
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .topic-header:hover { background: var(--bg3); }
+
+  .topic-left { display: flex; align-items: center; gap: 10px; }
+
+  .topic-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .topic-info h3 { font-size: 14px; font-weight: 500; }
+  .topic-info p { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .topic-right { display: flex; align-items: center; gap: 10px; }
+
+  .topic-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .chevron {
+    width: 16px; height: 16px;
+    color: var(--muted);
+    transition: transform 0.2s;
+    font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .chevron.open { transform: rotate(180deg); }
+
+  /* Q&A LIST */
+  .qa-list { display: none; }
+  .qa-list.open { display: block; }
+
+  .qa-item {
+    border-top: 0.5px solid var(--border);
+  }
+
+  .qa-item.hidden { display: none !important; }
+
+  .qa-question {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+    background: var(--bg);
+    transition: background 0.12s;
+  }
+
+  .qa-question:hover { background: rgba(255,255,255,0.02); }
+
+  .qa-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 28px;
+    padding-top: 2px;
+    letter-spacing: 0.02em;
+  }
+
+  .qa-q-text {
+    flex: 1;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .qa-chevron {
+    width: 16px; height: 16px;
+    color: var(--muted);
+    font-size: 10px;
+    padding-top: 3px;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+
+  .qa-chevron.open { transform: rotate(90deg); }
+
+  .qa-answer {
+    display: none;
+    margin: 0 1.25rem 0.75rem 3.25rem;
+    padding: 0.75rem 1rem;
+    background: var(--ans-bg);
+    border-left: 2px solid var(--ans-border);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #c5cde8;
+  }
+
+  .qa-answer.open { display: block; }
+
+  /* TOPIC COLORS */
+  .t-nuve .topic-icon { background: var(--nuve-bg); }
+  .t-nuve .topic-badge { background: var(--nuve-bg); color: var(--nuve); }
+
+  .t-kimya .topic-icon { background: var(--kimya-bg); }
+  .t-kimya .topic-badge { background: var(--kimya-bg); color: var(--kimya); }
+
+  .t-bio .topic-icon { background: var(--bio-bg); }
+  .t-bio .topic-badge { background: var(--bio-bg); color: var(--bio); }
+
+  .t-muhafize .topic-icon { background: var(--muhafize-bg); }
+  .t-muhafize .topic-badge { background: var(--muhafize-bg); color: var(--muhafize); }
+
+  .t-ferdi .topic-icon { background: var(--ferdi-bg); }
+  .t-ferdi .topic-badge { background: var(--ferdi-bg); color: var(--ferdi); }
+
+  /* NO RESULTS */
+  .no-results {
+    display: none;
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* FOOTER */
+  .footer {
+    margin: 3rem 2rem 2rem;
+    padding-top: 1.5rem;
+    border-top: 0.5px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: 860px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* MOBILE */
+  .menu-btn {
+    display: none;
+    background: var(--bg3);
+    border: 0.5px solid var(--border2);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+    }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .content { padding: 1rem; }
+    .top-bar { padding: 0.75rem 1rem; }
+    .menu-btn { display: block; }
+    .stats-row { display: none; }
+    .footer { margin: 2rem 1rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h1>SDF 2 Rehberi</h1>
+      <p>Bakı Mühəndislik Universiteti</p>
+    </div>
+
+    <div class="sidebar-progress">
+      <div class="prog-label">
+        <span>Tamamlanma</span>
+        <span id="prog-text">0 / 105</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" id="prog-fill"></div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">Mövzular</div>
+      <a class="nav-item active" href="#nuve" onclick="scrollTo('nuve')">
+        <span class="nav-dot" style="background:#3b82f6"></span>
+        Nüvə Silahı
+        <span class="nav-count">42</span>
+      </a>
+      <a class="nav-item" href="#kimya" onclick="scrollTo('kimya')">
+        <span class="nav-dot" style="background:#f59e0b"></span>
+        Kimyəvi Silah
+        <span class="nav-count">11</span>
+      </a>
+      <a class="nav-item" href="#bio" onclick="scrollTo('bio')">
+        <span class="nav-dot" style="background:#22c55e"></span>
+        Bioloji Silah
+        <span class="nav-count">6</span>
+      </a>
+      <a class="nav-item" href="#muhafize" onclick="scrollTo('muhafize')">
+        <span class="nav-dot" style="background:#a78bfa"></span>
+        Əhalinin Mühafizəsi
+        <span class="nav-count">32</span>
+      </a>
+      <a class="nav-item" href="#ferdi" onclick="scrollTo('ferdi')">
+        <span class="nav-dot" style="background:#f87171"></span>
+        Fərdi Mühafizə
+        <span class="nav-count">14</span>
+      </a>
+
+      <div class="nav-section" style="margin-top:1rem">Əməliyyatlar</div>
+      <div class="nav-item" onclick="expandAll()" style="cursor:pointer">
+        <span style="font-size:13px">▶▶</span> Hamısını aç
+      </div>
+      <div class="nav-item" onclick="collapseAll()" style="cursor:pointer">
+        <span style="font-size:13px">◀◀</span> Hamısını bağla
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="top-bar">
+      <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="search" type="text" placeholder="Sual axtar..." oninput="doSearch(this.value)" autocomplete="off">
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">105 sual</div>
+        <div class="stat-pill" id="stat-opened">0 açıldı</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="page-title">
+        <h2>SDF 2 — Sual-Cavab Rehberi</h2>
+        <p>Hər sualın üstünə klikləyin, cavab görünsün · Axtar xanasından istifadə edin</p>
+      </div>
+
+      <div id="topics-container"></div>
+      <div class="no-results" id="no-results">Axtarışa uyğun nəticə tapılmadı.</div>
+    </div>
+
+    <div class="footer">
+      <span>Bakı Mühəndislik Universiteti · SDF 2 · 2025</span>
+      <span id="footer-stat">0 / 105 sual açıldı</span>
+    </div>
+  </main>
+</div>
+
+<script>
+const TOPICS = [
+  {
+    id:"nuve", cls:"t-nuve", icon:"☢️",
+    title:"Mövzu 7 — Nüvə Silahı",
+    sub:"Nüvə partlayışının zədələyici amilləri, şüa xəstəliyi, NZO",
+    badge:"Suallar 1–42",
+    open:true,
+    qas:[
+      [1,"Nüvə silahının partlayışı nəticəsində neçə cür zədələyici amillər (zərərli təsir) əmələ gəlir?","5 cür zədələyici amil əmələ gəlir: zərbə dalğası, işıq şüalanması, nüfuzedici radiasiya, yerin radioaktiv zəhərlənməsi və elektromaqnit impulsu."],
+      [2,"Hansı amil nüvə partlayışının ən böyük payına malikdir?","Zərbə dalğası — partlayış enerjisinin təqribən 50%-ni təşkil edir."],
+      [3,"Kütləvi qırğın silahları nə üçün xarakterikdir?","Eyni zamanda çoxlu sayda insanı, heyvanı məhv etmək, geniş əraziləri zədələmək üçün xarakterikdir. Bunlara nüvə, kimyəvi, bakterioloji silahlar aiddir."],
+      [4,"Nüvə silahının partlayış gücünü ən çox hansı ifadə ilə xarakterizə edirlər?","Trotil ekvivalenti ilə — partlayış enerjisinin bərabər adi partladıcı maddənin (trotil) tonla miqdarı."],
+      [5,"Nüvə partlayışı harada partladıla bilər?","Kosmosda, havada, yerin üstündə, yerin altında, suyun üstündə və suyun altında partladıla bilər."],
+      [6,"Dünyanın ilk nüvə dövləti hansıdır?","ABŞ (Amerika Birləşmiş Ştatları)."],
+      [7,"İlk nüvə silahı tətbiqini həyata keçirən ölkə hansı idi?","ABŞ — 1945-ci ilin avqustunda Yaponiyaya qarşı tətbiq etmişdir."],
+      [8,"Nüvə bombalarının tətbiqi hansı müharibənin sonlarına təsadüf edir?","II Dünya Müharibəsinin (1939–1945) sonlarına."],
+      [9,"ABŞ nüvə bombalarını harada tətbiq etmişdir?","Yaponiyada — Xirosima və Naqasaki şəhərlərindən."],
+      [10,"Yaponiyanın Xirosima və Naqasaki şəhərlərinə atom bombası nə vaxt atılmışdır?","1945-ci ilin avqustunda atılmışdır."],
+      [11,"Nüvə partlayışının zədələyici amillərinə aid deyil:","Kimyəvi zəhərləyici maddələr (ZM). Nüvə partlayışının 5 amili var: zərbə dalğası, işıq şüalanması, nüfuzedici radiasiya, radioaktiv zəhərlənmə, elektromaqnit impulsu — kimyəvi ZM bunlara daxil deyil."],
+      [12,"Nüvə partlayışı enerjisinin təqribən neçə %-i zərbə dalğasının yaranmasına sərf olunur?","Təqribən 50%."],
+      [13,"Nüvə partlayışı enerjisinin təqribən neçə %-i işıq şüalanmasının yaranmasına sərf olunur?","Təqribən 35%."],
+      [14,"Nüvə partlayışı zamanı işıq şüalanması nədir?","Nüvə partlayışı zamanı meydana çıxan od kürəsinin saçdığı görünən, ultrabənövşəyi və infraqırmızı güclü şüalanma selidir."],
+      [15,"İşıq şüalanmasının tipik təsir müddəti nüvə yükünün gücündən asılı olaraq neçəyə bərabərdir?","10–20 saniyə."],
+      [16,"Hansı meteoroloji şərait işıq şüalanmasının təsirini zəiflədir?","Qatı duman, yağış, qar — bunlar işıq şüalanmasının təsirini 10–20 dəfə azaldır."],
+      [17,"İşıq şüalanması ən çox hansı zərərverici təsirlərə səbəb olur?","Bədənin yanıqlarına (4 dərəcəsi var), gözlərin müvəqqəti/daimi korluğuna, materialların alovlanmasına, güclü yanğınların yaranmasına."],
+      [18,"Zərbə dalğası nədir?","Partlayış mərkəzindən hər tərəfə çox yüksək sürətlə yayılan çox güclü sıxılmış hava, torpaq, su qatından ibarətdir."],
+      [19,"Zərbə dalğasının zədələyici təsirini xarakterizə edən əsas parametrlər hansılardır?","Dalğanın ön həddindəki izafi təzyiq, havanın sürət təzyiqi və izafi təzyiqin təsir müddəti."],
+      [20,"Zərbə dalğasından qorunmaq üçün hansı vasitələrdən istifadə olunur?","Sığınacaqlar, daldalanacaqlar, xəndəklər, yeraltı binalar, yerin relyefi (çala, dərə, meşə)."],
+      [21,"Nüfuzedici radiasiya hansı növ şüalar və ya hissəciklərdən ibarətdir?","Qamma şüaları və neytronlar selindən ibarətdir."],
+      [22,"Nüfuzedici radiasiya ən çox nə zaman və nə qədər müddət ərzində canlı orqanizmlərə təsir edir?","Nüvə partlayışı vaxtı, cəmi 10–15 saniyə ərzində. Lakin bu müddətdə mühafizəsiz adamlar şüa xəstəliyinə tutula bilər."],
+      [23,"Şüa xəstəliyinin hansı dərəcəsi şüalanma dozası 200–400 R olarkən baş verir?","İkinci dərəcəli şüa xəstəliyi (gizli inkişaf dövrü bir həftəyədək davam edir)."],
+      [24,"Şüa xəstəliyinin hansı dərəcəsi şüalanma dozası 100–200 R olarkən baş verir?","Birinci dərəcəli şüa xəstəliyi (gizli inkişaf dövrü üç həftəyədək davam edir)."],
+      [25,"Şüa xəstəliyinin hansı dərəcəsi şüalanma dozası 400–600 R olarkən baş verir?","Üçüncü dərəcəli şüa xəstəliyi (gizli inkişaf dövrü bir neçə saat təşkil edir)."],
+      [26,"Şüa xəstəliyinin neçə dərəcəsi mövcuddur?","3 (üç) dərəcəsi mövcuddur."],
+      [27,"Nüfuzedici radiasiyanın təsiri hansı ölçü vahidi ilə ölçülür?","Qrey (Qr), Rentgen (R) və rad ölçü vahidləri ilə ölçülür."],
+      [28,"Şüa xəstəliyinin gizli inkişaf dövrü (birinci dərəcə) nə qədər davam edir?","Birinci dərəcədə üç həftəyədək. Ümumən bir neçə saatdan bir neçə həftəyədək davam edə bilər."],
+      [29,"1 Qrey (Qr) nə qədər rad ölçü vahidinə bərabərdir?","1 Qrey (Qr) = 100 rad."],
+      [30,"Neytron seli hansı maddələrdə daha çox zəifləyir?","Hidrogen olan maddələrdə: su, parafin, beton."],
+      [31,"Radioaktiv zəhərlənmə hansı prosesin nəticəsidir?","Yerüstü nüvə partlayışı nəticəsində radioaktiv zərrəciklərin yer səthinə çökməsi prosesinin nəticəsidir."],
+      [32,"Radioaktiv buludların ən yüksək hündürlüyə qalxma müddəti və məsafəsi nədir?","Bir neçə saniyədən sonra topa buludlara çevrilir; hava axınları vasitəsilə partlayış mərkəzindən yüzlərlə km uzağa aparılır."],
+      [33,"Radioaktiv çirklənmənin 4 zonaya bölünməsi hansı əsas meyara əsaslanır?","Radiasiyanın səviyyəsinə (gücünə) görə bölünür."],
+      [34,"Radioaktiv çirklənmə əsasən neçə zonaya bölünür?","4 zonaya: çox təhlükəli, təhlükəli, güclü və mülayim (zəif) zəhərlənmə zonaları."],
+      [35,"Radiasiya səviyyəsi nə vaxt zəhərlənmiş sayılır?","Xüsusi doza ölçən (dozimetrik) cihazlar vasitəsilə aşkar edildikdə — radioaktiv maddələrin heç bir xarici əlaməti (rəngi, iyi) yoxdur."],
+      [36,"Təhlükəsiz radiasiya dozası (sülh dövründə) bir ildə nə qədərdir?","Materialda konkret rəqəm göstərilməyib, lakin məqsəd adamları təhlükəsiz dozadan artıq şüalanmaya məruz qalmalarının qarşısını almaqdır."],
+      [37,"Radioaktiv zəhərlənmədən mühafizə üçün hansı vasitələr istifadə olunur?","Radiasiya əleyhinə daldalanacaqlar, sığınacaqlar, əleyhqaz, respirator, pambıqlı tənzif sarğı, adi paltar (bədənin səthi)."],
+      [38,"Dezaktivasiya prosesinin əsas məqsədi nədir?","Radioaktiv maddələrin yer səthi, texnika, geyim və digər əşyaların səthlərindən təmizlənməsi/məhv edilməsi."],
+      [39,"Elektromaqnit impulsu nədir?","Nüvə partlayışı anında ətrafa yayılan qamma-kvantlar və neytronların ətraf mühit atomları ilə qarşılıqlı təsiri nəticəsində yaranın güclü, qısamüddətli elektromaqnit sahəsidir."],
+      [40,"Elektromaqnit impulsu hansı cihazlara zərər verə bilər?","Radioelektron cihazları, elektrik qurğuları, yarımkeçirici cihazlar, qazboşalma/vakuum cihazları, kondensatorlar."],
+      [41,"Nüvə zədələnmə ocağı (NZO) nədir?","Nüvə partlayışının zədələyici amillərinin nəticəsində külli miqdarda insan/heyvan/bitki tələfatı olduğu, bina-qurğuların dağıldığı, yanğınların baş verdiyi, yerin radioaktiv maddələrlə zəhərləndiyi ərazi."],
+      [42,"Nüvə zədələnmə ocağında hansı zədələnmə növləri müşahidə edilə bilər?","Dağıntılar, yanğınlar və radioaktiv zəhərlənmə ocaqları eyni zamanda əmələ gəlir — mürəkkəb zədələnmə ocağıdır."]
+    ]
+  },
+  {
+    id:"kimya", cls:"t-kimya", icon:"⚗️",
+    title:"Mövzu 8 — Kimyəvi Silah",
+    sub:"ZM-lərin təsnifatı, zarin, zoman, iprit, fosgen",
+    badge:"Suallar 43–53",
+    open:false,
+    qas:[
+      [43,"Kimyəvi silahların əsas xüsusiyyətlərinə hansı aiddir?","Maddi sərvətləri məhv etmədən canlı qüvvəni zədələmək imkanı; zəhərlənmənin sürətlə baş verməsi; istehsalın nisbətən ucuz başa gəlməsi."],
+      [44,"Kimyəvi silahların tətbiqində hansı xüsusiyyət əsasdır?","Zəhərləyici maddələr (ZM) vasitəsilə canlı qüvvəni sıradan çıxarmaq, döyüş və əmək qabiliyyətini zəiflətmək."],
+      [45,"Kimyəvi silahlar orqanizmə təsirinə görə necə təsnif edilir?","Toksikoloji təsnifata görə: sinir iflicedici, ümumzəhərləyici, dəridə yaraçıxaran, boğucu, qıcıqlandırıcı, psixokimyəvi qruplara ayrılır."],
+      [46,"Taktiki təyinatına görə kimyəvi silahlar necə bölünür?","Davamlı (iprit, V qazı, zoman) və davamsız (fosgen, xlorsian) ZM-lərə; həmçinin zəhərlənmənin davamlılığına görə bölünür."],
+      [47,"Zəhərli maddələr (ZM) hansı vasitələrlə tətbiq edilir?","Təyyarə bombaları, top güllələri, raketlər, maye çiləyən cihazlar, buxar/aerozol şəklindəki xüsusi tərtibatlar."],
+      [48,"Zəhərlənmənin qatılığı nə ilə müəyyən edilir?","Zəhərlənmə sıxlığı ilə — ZM-in qramlarla miqdarının 1 m² səthə nisbəti ilə ifadə olunur."],
+      [49,"Davamsız ZM-nin təsir müddəti nə qədərdir?","Qısa müddət — belə maddələr (xlorsian, difosgen, fosgen) tez buxarlanır; açıq ərazilərdə 1 saata qədər."],
+      [50,"Zarin və zoman hansı təsirə malikdir?","Sinir iflicedici (neyrotoksik) təsirə malikdir. Fosforlu üzvi maddə (FÜM) qrupuna aiddir."],
+      [51,"Zarin və zomanın buxarları hansı xüsusiyyətə malikdir?","Zarinin buxarları havadan 4,77 dəfə, zomanınkı 6,33 dəfə ağırdır. Havada tez bir zamanda ölümcül konsentrasiyalı buxar törədir."],
+      [52,"İprit hansı təsir növünə aiddir?","Dəridə yaraçıxaran (yaraçıxarıcı) ZM qrupuna aiddir. Həm dəri, həm tənəffüs yolları, həm də gözlərə eyni zamanda təsir edir."],
+      [53,"İpritin neytrallaşdırılması üçün hansı maddə istifadə edilir?","Xlorlu əhəng, xloraminlər və sulfidlər ipriti tez zəhərsizləşdirir. Qələvilər onun hidrolizini sürətləndirir."]
+    ]
+  },
+  {
+    id:"bio", cls:"t-bio", icon:"🦠",
+    title:"Mövzu 9 — Bioloji Silah",
+    sub:"Bakterioloji vasitələr, epidemiya, karantin, observasiya",
+    badge:"Suallar 54–59",
+    open:false,
+    qas:[
+      [54,"Bakterioloji silah nədir?","Kütləvi qırğın silahlarının bir növü; bakterial vasitələr (xəstəliktörədici mikroblar, toksinlər) + onları tətbiq etmək üçün döyüş sursatı, cihaz və tərtibatlara deyilir."],
+      [55,"Bioloji silahın əsasını nə təşkil edir?","Xəstəlik törədən mikroblar (bakteriyalar, viruslar, riketsiyalar, göbələklər) və onlardan alınan toksinlər."],
+      [56,"Bakterioloji vasitələrin təsir xüsusiyyətlərindən biri hansıdır?","Çox kiçik dozada belə yoluxucu xəstəlik törədir; gizli (inkubasiya) dövrü var; xarici mühitdə çox davamlıdır; aşkar olunması çətindir."],
+      [57,"Bioloji silahın tətbiqi nəticəsində yaranan ocaqlara nə deyilir?","Bioloji (bakterioloji) zədələnmə ocağı — orada bioloji silahın tətbiqi nəticəsində insan, heyvan və bitki tələfatı olur."],
+      [58,"Bioloji silahın tətbiqi nəticəsində hansı hallar baş verə bilər?","İnsanlar arasında kütləvi epidemiya; mal-qaranın kütləvi qırılması/xəstələnməsi; bitkilərin məhv olması."],
+      [59,"Bioloji vasitələrin tətbiqi zamanı hansı müşahidələr mövcuddur?","Döyüş sursatının zəif partlaması; damlı/toz maddələrin çökməsi; əvvəllər olmayan çoxlu həşərat/gənə; epidemiyaların yaranması; heyvanların kütləvi qırılması."]
+    ]
+  },
+  {
+    id:"muhafize", cls:"t-muhafize", icon:"🏛️",
+    title:"Mövzu 10 — Əhalinin Mühafizəsi",
+    sub:"Kollektiv mühafizə qurğuları, sığınacaqlar, daldalanacaqlar",
+    badge:"Suallar 60–91",
+    open:false,
+    qas:[
+      [60,"FH-da əhalinin mühafizəsinin əsas məqsədi nədir?","Fövqəladə hallarda adamların həyatının qorunması üçün lazımi şərait yaradılması. Zədələnmənin qarşısının alınması və ya maksimum azaldılması."],
+      [61,"FH-da əhalinin mühafizəsində hansı əsas prinsiplər nəzərə alınır?","'Məqsədyönlü və kifayətdir' prinsipi; bütün vətəndaşların iştirakı; öz təhlükəsizliyi üçün şəxsi məsuliyyət; MM siqnallarını bilmək; FH-da davranış qaydalarına riayət."],
+      [62,"Azərbaycan Respublikası Nazirlər Kabinetinin 1992-ci il 28 dekabr tarixli qərarının məqsədi nədir?","Fövqəladə hallarda əhalinin mühafizəsinin təşkili, mülki müdafiə sisteminin formalaşdırılması və həyata keçirilməsi qaydalarının müəyyən edilməsi."],
+      [63,"FH-da əhalinin mühafizəsinin əsas vəzifələrindən biri hansıdır?","Əhalinin mühafizə qurğularında daldalandırılması; təhlükəli ərazilərdən köçürülməsi; fərdi mühafizə vasitələri ilə təmin edilməsi."],
+      [64,"Mühafizə tədbirləri Azərbaycan Respublikasının hansı prinsipi əsasında təşkil edilir?","'Məqsədyönlü və kifayətdir' prinsipi əsasında — optimal mühafizə variantları seçilir, MM vəzifələri xalq təsərrüfatı ilə əlaqələndirilir."],
+      [65,"Əhalinin mühafizə tədbirləri hansı əsas faktorlara əsasən planlaşdırılır?","Yaşayış məntəqələrinin hərbi-siyasi və təbii xarakteri; ehtimal edilən FH növü; təhlükənin dərəcəsi."],
+      [66,"Respublikanın ərazisi necə təşkil olunur və tədbirlər kimlərlə sıx əlaqədə həyata keçirilir?","Ərazi zonalara, şəhərlər qruplara, təsərrüfat obyektləri dərəcələrə bölünür. MM tədbirləri hərbi komandanlıq orqanları ilə sıx əlaqədə yerinə yetirilir."],
+      [67,"Əhalinin mühafizəsində hansı üsullar əsasdır?","3 əsas üsul: (1) mühafizə qurğularında daldalanma; (2) təhlükəli ərazilərdən köçürülmə; (3) fərdi mühafizə vasitələri ilə təmin olunma."],
+      [68,"Əhalinin mühafizəsinə dair tədbirlər necə hazırlanır və hansı prinsiplə müəyyən edilir?","Dinc dövrdə əvvəlcədən hazırlanır, iqtisadi/sosial inkişaf planlarında nəzərdə tutulur; 'məqsədyönlü və kifayətdir' prinsipi ilə müəyyən edilir."],
+      [69,"Mühafizə qurğularının əsas məqsədi nədir?","Fövqəladə hallarda adamları həyatdan qorumaq; kütləvi qırğın silahlarının bütün zədələyici amillərindən müdafiə etmək."],
+      [70,"Mühafizə qurğuları hansı əsas xüsusiyyətlərinə görə təsnif edilə bilər?","Təyinatına, yerləşdirilməsinə, tikilmə müddətinə və mühafizə xassələrinə görə. Növləri: sığınacaqlar, radiasiya əleyhinə daldalanacaqlar, sadə daldalanacaqlar."],
+      [71,"Sığınacaqların hansı xüsusiyyətləri mövcuddur?","İnsanları bütün silahların təsirindən qoruyur. Tutumuna görə: az tutumlu (150–600 nəfər), orta tutumlu (600–2000 nəfər), böyük tutumlu (2000+ nəfər)."],
+      [72,"Bina ilə birgə tikilən sığınacaqlar harada yerləşir?","Binaların zirzəmilərində (yeraltı mərtəbələrindən)."],
+      [73,"Sığınma otaqlarında adamların daldalanması üçün otaqların ən az sahəsi nə qədər olmalıdır?","Hər adam üçün 2–3 mərtəbəli taxtlar qoyulur ki, 7–8 saat uzanıb dincələ bilsinlər. (Konkret m² rəqəmi materialda göstərilməyib.)"],
+      [74,"Bir sığınacaqda otaqların sahəsi və yerləşdirilən adamların sayına görə hansı hesablamalar doğru sayılır?","600 nəfər və daha çox adamı tutan mühafizə qurğularında İdarəetmə məntəqəsi (İM) ayrıca yaradılır."],
+      [75,"İdarəetmə məntəqəsi (İM) harada yerləşdirilir və ümumi işləyən şəxs sayı nə qədər ola bilər?","Tutumu 600 nəfər və daha çox olan mühafizə qurğularında yaradılır."],
+      [76,"Tibb məntəqəsinin (TM) sahəsi necə müəyyən edilir?","Tibbi avadanlıq və ləvazimatlar üçün ayrıca otaq. Sığınacağın əsas otaqlarından biridir; tibb heyəti orada xidmət göstərir."],
+      [77,"Süzücü ventilyasiya sistemi hansı rejimlərdə işləyə bilər?","İki rejimdə: (1) Ventilyasiya rejimi — çöldən təmiz havanı içəriyə sormaq; (2) Süzücü-ventilyasiya rejimi — çöldəki zəhərli havanı süzgəclərdə təmizləyib içəriyə vermək."],
+      [78,"Təmiz ventilyasiya rejimində əsas məqsəd nədir?","Çöldən təmiz havanı içəriyə sormaq — zəhərli maddə olmayan normal şəraitdə havanı içəriyə vermək."],
+      [79,"Sanitariya qovşaqları necə planlaşdırılır?","Qadın və kişilər üçün ayrıca sanitariya qovşaqları nəzərdə tutulur (sığınacağın yardımçı otaqlarından biri)."],
+      [80,"Ərzaq anbarlarının sahəsi necə müəyyən edilir?","Ərzaq məhsullarını və su qablarını saxlamaq üçün sığınacağın divarlarında rəflər düzəldilir; anbar tutumu sığınacaqdakı adam sayına uyğun planlaşdırılır."],
+      [81,"Radiasiya Əleyhinə Daldalanacaqların əsas məqsədi nədir?","İonlaşdırıcı şüalanmadan (radioaktiv zəhərlənmə), işıq şüalanmasından, qismən zərbə dalğasından, ZM və bakterial vasitə aerozollarından qorunmaq."],
+      [82,"Radiasiya Əleyhinə Daldalanacaqların yerləşdiriləcəyi yerlər hansılardır?","Binaların zirzəmilərində, yeraltı binalarda, həmçinin bina/qurğuların yerüstü mərtəbələrindən uyğunlaşdırılmış yerlərdə."],
+      [83,"Radiasiya Əleyhinə Daldalanacaqların divarları və üst örtüyü nə qədər radioaktiv şüalanmanı zəiflətməlidir?","Üstüörtülü xəndək (səngər) radiasiyanı 40 dəfə, mühafizə üçün uyğunlaşdırılmış zirzəmi isə 400 dəfə zəiflədir."],
+      [84,"Daldalanma otağında insanlara hansı minimal şərait təmin edilməlidir?","Oturacaqlar, taxtlar (7–8 saat dincəlmə üçün), ventilyasiya sistemi, içməli su ehtiyatı, tibbi yardım imkanı."],
+      [85,"50 nəfərlik Radiasiya Əleyhinə Daldalanacaqlarda neçə giriş yolu olmalıdır?","Sığınacağın dəhlizindəki iki qapı: çöl qapı (qoruyucu-kipləşdirici) + içəri qapı (kipləşdirici). Qəza çıxış yolunda da qoruyucu qapaqlar düzəldilir."],
+      [86,"Sadə açıq daldalanacaqların (SD) əsas məqsədi nədir?","Düşmənin qəfil basqınında qısa müddətdə mühafizə qurğusu olmayan əhalinin müdafiəsini təmin etmək."],
+      [87,"Üstüörtülü sadə daldalanacaqların tutumu və ölçüləri nə qədərdir?","Tutumu 10–50 nəfər; dərinliyi 180–200 sm, eni yuxarıda 100–120 sm, aşağıda 30–90 sm."],
+      [88,"Sadə daldalanacaqların yerləşdirilməsi üçün əsas meyarlar hansılardır?","Uçqunlar altına düşməyəcək ərazi; qar/yağış sularının təsirinə məruz qalmaması; şəhərlərin bağçaları, stadionlar, geniş həyətlər."],
+      [89,"Sadə daldalanacaqlara giriş üçün hansı elementlər nəzərdə tutulur?","Ventilyasiya üçün havaverici və sorucu qutular (20×20 sm en kəsiyi); siyirtmə qapaq; tozəleyhinə süzgəc."],
+      [90,"Sadə daldalanacaqlarda hansı mühəndis texniki avadanlıqlar olmalıdır?","Ventilyasiya qutular (havaverici/sorucu), siyirtmə qapaq, tozəleyhinə süzgəc, oturacaqlar. Sadə konstruksiya olduğundan minimum avadanlıq."],
+      [91,"Sadə daldalanacaqların inşasında hansı şərait nəzərə alınmalıdır?","Uçqunlar altına düşməyəcək sahə seçilməsi; qar/yağış sularından qorunma; birinci mərhələdə xəndək qazılıb avadanlaşdırılır, ikincidə üstü örtülüb torpaqla bərkidilir."]
+    ]
+  },
+  {
+    id:"ferdi", cls:"t-ferdi", icon:"🛡️",
+    title:"Fərdi Mühafizə Vasitələri",
+    sub:"Əleyhqazlar, respiratorlar, tibbi paketlər, aptekçələr",
+    badge:"Suallar 92–105",
+    open:false,
+    qas:[
+      [92,"Fərdi Mühafizə Vasitələrinin əsas elementləri hansılardır?","Əleyhqazlar (süzücü və təcridedici), respiratorlar, mühafizə paltarları (xüsusi), fərdi tibbi vasitələr (aptekçə, kimya əleyhinə paket, sarğı paketi)."],
+      [93,"Müasir əleyhqazlar hansı məqsədlər üçün istifadə olunur?","Tənəffüs yollarını, üzü, gözləri ZM-dən, radioaktiv toz hissəciklərindən, bioloji vasitələrin aerozollarından qorumaq."],
+      [94,"Süzücü əleyhqazların əsas quruluş hissələri hansılardır?","İki əsas hissə: şlemmaska (yüzlük — baş, üz, gözləri örtür) + süzgəc qutusu (korobka — havanı zəhərli maddələrdən təmizləyir)."],
+      [95,"QP-5 və QP-5m əleyhqazlarının əsas xüsusiyyətləri nədir?","Süzücü əleyhqaz növüdür. Ölçüsü şlemmaskasının baş ölçüsünə görə seçilir. QP-5m modifikasiyası daha yaxşı görüş sahəsi təmin edir."],
+      [96,"Şlemmaska ölçüsü necə seçilir?","Baş ölçüsünə (həcminə) görə seçilir — baş ölçüsü ölçülür, uyğun ölçü nömrəsi seçilir."],
+      [97,"Təcridedici əleyhqazlar və cihazlar hansı məqsədlər üçün istifadə edilir?","Oksigeni azalmış, yüksək konsentrasiyalı zəhərli qaz olan mühitdə işləmək; su altında işlər; süzücü əleyhqazın qorumadığı şəraitlər."],
+      [98,"R-2 respiratoru hansı məqsədlər üçün nəzərdə tutulub?","Radioaktiv tozdan, sənaye tozundan tənəffüs yollarını qorumaq. Yalnız toz/aerozoldan qoruyur — ZM buxarından qorumur."],
+      [99,"R-2 respiratorundan istifadə müddəti və saxlama müddəti nə qədərdir?","Materialda konkret müddət göstərilməyib. Lakin filtr dolana qədər istifadə edilir; düzgün saxlama şərtlərində uzunmüddətli qorunur."],
+      [100,"Aİ-2 fərdi aptekçəsi nə üçün istifadə olunur?","Radiasiya dozasını azaltmaq (radioprotektorlar), antidot (zəhərlənmə zamanı), antibiotik/antibakterial dərmanlar, ağrıkəsici, antiseptik vasitələr. Zəhərlənmə ocağında tibbi özünüyardım."],
+      [101,"Aİ-4 aptekçəsi nə üçün hazırlanmışdır?","Tibbi mühafizə məqsədi daşıyan fərdi aptekçədir; radioaktiv, kimyəvi, bioloji zəhərlənmə hallarında özünüyardım üçün dərman vasitəsi dəsti."],
+      [102,"Kimya əleyhinə paket İPP-8-in məqsədi nədir?","Dərini və paltarı kimyəvi zəhərli maddələrdən (ZM) dezaktivasi/dezinfeksiya etmək. Dəriyə düşmüş ZM-i tez aradan qaldırır."],
+      [103,"İPP-10 və İPP-11 paketlərinin əsas funksiyası nədir?","Dərini kimyəvi zəhərli maddələrdən mühafizə etmək və dezaktivasi aparmaq. İPP-8-in daha müasir modifikasiyalarıdır."],
+      [104,"Fərdi tibbi sarğı paketi İPP-1 hansı məqsədlər üçün istifadə edilir?","Yaraların sarılması, qanaxmanın dayandırılması üçün steril sarğı; ilk tibbi yardım göstərilməsi."],
+      [105,"İPPAB-3 paketinin əsas vəzifəsi nədir?","Fərdi antibakterial paket — bioloji zəhərlənmə ocaqlarında antibakterial mühafizə məqsədli dərman vasitəsi; bakterial yoluxma zamanı profilaktika."]
+    ]
+  }
+];
+
+let openedCount = 0;
+const TOTAL = 105;
+
+function buildTopics() {
+  const container = document.getElementById('topics-container');
+  TOPICS.forEach(topic => {
+    const section = document.createElement('div');
+    section.className = 'topic-section';
+    section.id = 'sec-' + topic.id;
+
+    const header = document.createElement('div');
+    header.className = 'topic-header';
+    header.innerHTML = `
+      <div class="topic-left">
+        <div class="topic-icon ${topic.cls}">${topic.icon}</div>
+        <div class="topic-info">
+          <h3>${topic.title}</h3>
+          <p>${topic.sub}</p>
+        </div>
+      </div>
+      <div class="topic-right">
+        <span class="topic-badge ${topic.cls}">${topic.badge}</span>
+        <span class="chevron ${topic.open ? 'open' : ''}">▼</span>
+      </div>`;
+
+    const list = document.createElement('div');
+    list.className = 'qa-list' + (topic.open ? ' open' : '');
+
+    header.addEventListener('click', () => {
+      topic.open = !topic.open;
+      list.className = 'qa-list' + (topic.open ? ' open' : '');
+      header.querySelector('.chevron').className = 'chevron' + (topic.open ? ' open' : '');
+    });
+
+    topic.qas.forEach(([num, q, a]) => {
+      const item = document.createElement('div');
+      item.className = 'qa-item';
+      item.dataset.num = String(num);
+      item.dataset.q = q.toLowerCase();
+      item.dataset.a = a.toLowerCase();
+
+      const question = document.createElement('div');
+      question.className = 'qa-question';
+      question.innerHTML = `
+        <span class="qa-num">${String(num).padStart(2,'0')}</span>
+        <span class="qa-q-text">${q}</span>
+        <span class="qa-chevron">▶</span>`;
+
+      const answer = document.createElement('div');
+      answer.className = 'qa-answer';
+      answer.textContent = a;
+
+      let ansOpen = false;
+      question.addEventListener('click', () => {
+        ansOpen = !ansOpen;
+        if (ansOpen) openedCount++;
+        else openedCount = Math.max(0, openedCount - 1);
+        answer.className = 'qa-answer' + (ansOpen ? ' open' : '');
+        question.querySelector('.qa-chevron').className = 'qa-chevron' + (ansOpen ? ' open' : '');
+        updateProgress();
+      });
+
+      item.appendChild(question);
+      item.appendChild(answer);
+      list.appendChild(item);
+    });
+
+    section.appendChild(header);
+    section.appendChild(list);
+    container.appendChild(section);
+  });
+}
+
+function updateProgress() {
+  const pct = Math.round(openedCount / TOTAL * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = openedCount + ' / ' + TOTAL;
+  document.getElementById('stat-opened').textContent = openedCount + ' açıldı';
+  document.getElementById('footer-stat').textContent = openedCount + ' / ' + TOTAL + ' sual açıldı';
+}
+
+function doSearch(val) {
+  const q = val.trim().toLowerCase();
+  let anyVisible = false;
+
+  TOPICS.forEach(topic => {
+    const sec = document.getElementById('sec-' + topic.id);
+    const items = sec.querySelectorAll('.qa-item');
+    let topicVisible = false;
+
+    items.forEach(item => {
+      const match = !q
+        || item.dataset.q.includes(q)
+        || item.dataset.a.includes(q)
+        || item.dataset.num === q;
+      item.classList.toggle('hidden', !match);
+      if (match) topicVisible = true;
+    });
+
+    sec.style.display = topicVisible ? '' : 'none';
+    if (topicVisible && q) {
+      anyVisible = true;
+      sec.querySelector('.qa-list').className = 'qa-list open';
+      sec.querySelector('.chevron').className = 'chevron open';
+    }
+    if (topicVisible) anyVisible = true;
+  });
+
+  document.getElementById('no-results').style.display = anyVisible ? 'none' : 'block';
+}
+
+function scrollTo(id) {
+  const el = document.getElementById('sec-' + id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // auto-open
+    const topic = TOPICS.find(t => t.id === id);
+    if (topic && !topic.open) {
+      topic.open = true;
+      el.querySelector('.qa-list').className = 'qa-list open';
+      el.querySelector('.chevron').className = 'chevron open';
+    }
+  }
+  // update nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget && event.currentTarget.classList.add('active');
+  // close sidebar on mobile
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+  return false;
+}
+
+function expandAll() {
+  TOPICS.forEach(t => {
+    t.open = true;
+    const sec = document.getElementById('sec-' + t.id);
+    if (sec) {
+      sec.querySelector('.qa-list').className = 'qa-list open';
+      sec.querySelector('.chevron').className = 'chevron open';
+    }
+  });
+}
+
+function collapseAll() {
+  TOPICS.forEach(t => {
+    t.open = false;
+    const sec = document.getElementById('sec-' + t.id);
+    if (sec) {
+      sec.querySelector('.qa-list').className = 'qa-list';
+      sec.querySelector('.chevron').className = 'chevron';
+    }
+  });
+}
+
+buildTopics();
+updateProgress();
+</script>
+</body>
+</html>
